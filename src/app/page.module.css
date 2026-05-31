@@ -1,0 +1,546 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+.wrapper {
+  min-height: 100vh;
+  background-color: #050505;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  position: relative;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.wrapper.mounted {
+  opacity: 1;
+}
+
+/* 1. Continuous Mesh Background */
+.meshBackground {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #09090b;
+}
+
+.gradientOrb1, .gradientOrb2, .gradientOrb3, .gradientOrb4 {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(150px);
+  animation: floatOrb 25s infinite alternate ease-in-out;
+}
+
+.gradientOrb1 {
+  width: 60vw;
+  height: 60vw;
+  background: rgba(244, 63, 94, 0.4); /* Rose */
+  top: -20%;
+  left: -10%;
+}
+
+.gradientOrb2 {
+  width: 70vw;
+  height: 70vw;
+  background: rgba(139, 92, 246, 0.3); /* Violet */
+  bottom: -20%;
+  right: -10%;
+  animation-delay: -5s;
+}
+
+.gradientOrb3 {
+  width: 50vw;
+  height: 50vw;
+  background: rgba(6, 182, 212, 0.2); /* Cyan */
+  top: 40%;
+  left: 40%;
+  animation-delay: -12s;
+}
+
+.gradientOrb4 {
+  width: 40vw;
+  height: 40vw;
+  background: rgba(236, 72, 153, 0.3); /* Pink */
+  bottom: 10%;
+  left: -10%;
+  animation-delay: -18s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10vw, 10vh) scale(1.1); }
+  100% { transform: translate(-5vw, -10vh) scale(0.9); }
+}
+
+/* 2. Floating Glass Header */
+.glassNav {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 1200px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  z-index: 100;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.navLogo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.textBtn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.textBtn:hover {
+  color: #fff;
+}
+
+.glassBtn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  backdrop-filter: blur(10px);
+}
+
+.glassBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+}
+
+/* 3. Main Container */
+.mainContainer {
+  position: relative;
+  z-index: 10;
+  padding-top: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 120px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* 4. Massive Glass Hero Pane */
+.heroSection {
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.glassPaneHuge {
+  width: 100%;
+  max-width: 1200px;
+  min-height: 600px;
+  background: rgba(20, 20, 25, 0.4);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 40px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  overflow: hidden;
+  position: relative;
+}
+
+.heroContent {
+  padding: 80px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  border-radius: 100px;
+  color: #fda4af;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 30px;
+  width: fit-content;
+}
+
+.heroTitle {
+  font-size: 64px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+}
+
+.heroHighlight {
+  background: linear-gradient(135deg, #f43f5e 0%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.heroSubtitle {
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 40px;
+  max-width: 90%;
+  font-weight: 300;
+}
+
+.actionGroup {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 50px;
+}
+
+.primaryActionBtn {
+  background: linear-gradient(135deg, #f43f5e 0%, #a855f7 100%);
+  border: none;
+  color: #fff;
+  padding: 16px 32px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(244, 63, 94, 0.3);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.primaryActionBtn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(244, 63, 94, 0.4);
+}
+
+.secondaryActionBtn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 16px 32px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s;
+}
+
+.secondaryActionBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.heroTrustStats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.heroTrustStats strong {
+  color: #fff;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+
+.heroVisuals {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.0) 100%);
+  border-left: 1px solid rgba(255,255,255,0.05);
+}
+
+.miniGlassCard {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 16px 24px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+.float1 { top: 20%; left: 10%; animation: hoverCard 6s infinite alternate ease-in-out; }
+.float2 { top: 50%; right: 10%; animation: hoverCard 7s infinite alternate ease-in-out -2s; }
+.float3 { bottom: 20%; left: 20%; animation: hoverCard 5s infinite alternate ease-in-out -4s; }
+
+@keyframes hoverCard {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-20px); }
+}
+
+/* 5. The Glass Bento Box Section */
+.bentoSection {
+  padding: 0 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sectionHeading {
+  text-align: center;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 60px;
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 240px;
+  gap: 24px;
+}
+
+.glassTile {
+  background: rgba(30, 30, 35, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 32px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.glassTile:hover {
+  transform: translateY(-5px) scale(1.01);
+  background: rgba(40, 40, 45, 0.5);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tileWide {
+  grid-column: span 2;
+}
+
+.tileTall {
+  grid-row: span 2;
+}
+
+.tileIconWrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.glassTile h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.glassTile p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* 6. Stacked Glass CTA */
+.ctaSection {
+  padding: 0 20px 100px;
+  display: flex;
+  justify-content: center;
+}
+
+.stackedCardsContainer {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 400px;
+  perspective: 1000px;
+}
+
+.stackedCard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 40px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cardBack {
+  background: rgba(244, 63, 94, 0.1);
+  transform: translateY(40px) scale(0.9);
+  z-index: 1;
+}
+
+.cardMiddle {
+  background: rgba(139, 92, 246, 0.1);
+  transform: translateY(20px) scale(0.95);
+  z-index: 2;
+}
+
+.cardFront {
+  background: rgba(30, 30, 35, 0.6);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+}
+
+.stackedCardsContainer:hover .cardBack {
+  transform: translateY(60px) scale(0.9) rotate(-3deg);
+}
+.stackedCardsContainer:hover .cardMiddle {
+  transform: translateY(30px) scale(0.95) rotate(3deg);
+}
+.stackedCardsContainer:hover .cardFront {
+  transform: translateY(-10px) scale(1.02);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.cardFront h2 {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+.cardFront p {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 18px;
+  max-width: 500px;
+}
+
+/* 7. Footer */
+.glassFooter {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 40px 20px;
+  position: relative;
+  z-index: 10;
+}
+
+.footerContent {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .glassPaneHuge {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  
+  .heroContent {
+    padding: 60px 40px;
+    align-items: center;
+  }
+
+  .heroSubtitle {
+    text-align: center;
+  }
+
+  .heroVisuals {
+    display: none;
+  }
+
+  .bentoGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .tileTall {
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .tileWide {
+    grid-column: span 1;
+  }
+
+  .heroTitle {
+    font-size: 48px;
+  }
+  
+  .actionGroup {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .cardFront h2 {
+    font-size: 32px;
+  }
+}

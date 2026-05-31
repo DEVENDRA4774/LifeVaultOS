@@ -1,0 +1,79 @@
+/* ============================================
+   LifeVault OS — Dashboard Styles
+   ============================================ */
+
+.dashLayout {
+  min-height: 100vh;
+  display: flex;
+  background: var(--color-bg-primary);
+}
+
+.mainArea {
+  flex: 1;
+  min-height: 100vh;
+  transition: margin-left var(--transition-normal);
+}
+
+.content {
+  padding: 24px 32px 32px 32px;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* ── Welcome ── */
+.welcomeSection {
+  margin-bottom: var(--space-8);
+  padding-top: var(--space-4);
+}
+
+.welcomeTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.welcomeSubtitle {
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+}
+
+/* ── Three-Column Grid Layout ── */
+.dashGrid {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.leftCol, .centerCol, .rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Overlay (mobile) ── */
+.overlay {
+  display: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .dashGrid {
+    grid-template-columns: 280px 1fr;
+  }
+  .rightCol {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 992px) {
+  .dashGrid {
+    grid-template-columns: 1fr;
+  }
+  .rightCol {
+    grid-column: span 1;
+  }
+}
