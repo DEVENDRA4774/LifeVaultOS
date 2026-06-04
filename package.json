@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev:next": "next dev",
+    "dev:next": "node --max-old-space-size=4096 node_modules/next/dist/bin/next dev",
     "dev:server": "cd server && npx ts-node index.ts",
     "dev": "concurrently \"npm run dev:next\" \"npm run dev:server\"",
     "build": "next build",

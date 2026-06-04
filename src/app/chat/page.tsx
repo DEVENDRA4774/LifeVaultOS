@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import TopBar from '@/components/dashboard/TopBar';
+import { useAuth } from '@/context/AuthContext';
 import {
   IconSearch, IconPlus, IconSend, IconImage, IconMic, IconMore,
   IconPhone, IconVideoCall, IconCamera, IconFile, IconChevronLeft
@@ -40,8 +41,136 @@ const messages: ChatMsg[] = [
 ];
 
 export default function ChatPage() {
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  if (user?.role === 'pending') {
+    return (
+      <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg-primary)' }}>
+        <Sidebar isOpen={sidebarOpen} isCollapsed={sidebarCollapsed} onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)} onClose={() => setSidebarOpen(false)} />
+        <div style={{ flex: 1, marginLeft: sidebarCollapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-width)', transition: 'margin-left var(--transition-normal)' }}>
+          <TopBar onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 'calc(100vh - 90px)', padding: '24px' }}>
+            <div style={{
+              width: '100%',
+              maxWidth: '460px',
+              background: 'rgba(255, 255, 255, 0.02)',
+              backdropFilter: 'blur(30px)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '24px',
+              padding: '40px 30px',
+              textAlign: 'center',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+              animation: 'scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px', position: 'relative' }}>
+                <div style={{
+                  width: '70px',
+                  height: '70px',
+                  borderRadius: '50%',
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  border: '2px dashed rgba(255, 255, 255, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <div style={{
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    background: '#ffffff',
+                    boxShadow: '0 0 16px #ffffff, 0 0 30px rgba(255, 255, 255, 0.6)',
+                    animation: 'pulseGlow 2s infinite alternate',
+                  }} />
+                </div>
+              </div>
+              <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#fff', marginBottom: '8px', fontFamily: 'var(--font-display)' }}>
+                Chat Vault Quarantined
+              </h2>
+              <p style={{
+                fontSize: '10px',
+                color: '#f43f5e',
+                background: 'rgba(244, 63, 94, 0.08)',
+                border: '1px solid rgba(244, 63, 94, 0.25)',
+                padding: '4px 12px',
+                borderRadius: '100px',
+                display: 'inline-block',
+                fontWeight: 800,
+                textTransform: 'uppercase',
+                letterSpacing: '0.6px',
+                marginBottom: '16px'
+              }}>
+                Blocked Access State
+              </p>
+              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', lineHeight: '1.6', marginBottom: '0' }}>
+                Chat communications are strictly isolated. Once the Vault Owner reviews your credentials and assigns your RBAC authorization role, the secure peer-to-peer P2P channel will activate.
+              </p>
+            </div>
+          </div>
+        </div>
+        <style dangerouslySetInnerHTML={{ __html: `
+          @keyframes scaleUp {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          @keyframes pulseGlow {
+            0% { transform: scale(0.95); box-shadow: 0 0 10px #ffffff; }
+            100% { transform: scale(1.15); box-shadow: 0 0 20px #ffffff; }
+          }
+        `}} />
+      </div>
+    );
+  }
+  interface EnrichedConvo {
+    id: string;
+    name: string;
+    initials: string;
+    lastMsg: string;
+    time: string;
+    unread: number;
+    online: boolean;
+    isGroup?: boolean;
+    relationshipStatus?: 'Single' | 'Couple' | 'BrokenUp' | 'ReadyToMingle';
+    partnerId?: string;
+    role?: string;
+  }
+
+  const [users, setUsers] = useState<any[]>([]);
+
+  useEffect(() => {
+    const loadUsers = () => {
+      const saved = localStorage.getItem('lifevault_shared_users_v2');
+      if (saved) {
+        try {
+          setUsers(JSON.parse(saved));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+
+    loadUsers();
+    window.addEventListener('lifevault:relationship_update', loadUsers);
+    return () => {
+      window.removeEventListener('lifevault:relationship_update', loadUsers);
+    };
+  }, []);
+
+  const enrichedConversations: EnrichedConvo[] = conversations.map(convo => {
+    const matchedUser = users.find(u => u.name === convo.name);
+    if (matchedUser) {
+      return {
+        ...convo,
+        relationshipStatus: matchedUser.relationshipStatus,
+        partnerId: matchedUser.partnerId,
+        role: matchedUser.role,
+        online: matchedUser.status === 'online',
+      };
+    }
+    return convo;
+  });
+
   const [activeChat, setActiveChat] = useState<string | null>('1');
   const [message, setMessage] = useState('');
   const [chatMsgs, setChatMsgs] = useState(messages);
@@ -59,7 +188,7 @@ export default function ChatPage() {
     scrollToBottom();
   }, [chatMsgs, partnerTyping]);
 
-  const activeConvo = conversations.find(c => c.id === activeChat);
+  const activeConvo = enrichedConversations.find(c => c.id === activeChat);
 
   const handleSend = () => {
     if (!message.trim()) return;
@@ -113,7 +242,7 @@ export default function ChatPage() {
         
         // Log received dynamic activity
         logActivity('share', `Received secure reply from ${activeConvo?.name || 'chat partner'}`);
-      }, 1500);
+      }, 0);
     }, 1000);
   };
 
@@ -147,32 +276,69 @@ export default function ChatPage() {
             </div>
 
             <div className={styles.chatListItems}>
-              {conversations.map(convo => (
-                <div
-                  key={convo.id}
-                  className={`${styles.chatItem} ${activeChat === convo.id ? styles.chatItemActive : ''}`}
-                  onClick={() => { setActiveChat(convo.id); setShowMobileList(false); }}
-                >
-                  <div className={styles.chatItemAvatar}>
-                    <div className="avatar">
-                      <span>{convo.initials}</span>
+              {enrichedConversations.map(convo => {
+                const isLinkedCouple = convo.relationshipStatus === 'Couple' && convo.partnerId;
+                const coupleColor = '#f43f5e';
+                return (
+                  <div
+                    key={convo.id}
+                    className={`${styles.chatItem} ${activeChat === convo.id ? styles.chatItemActive : ''}`}
+                    onClick={() => { setActiveChat(convo.id); setShowMobileList(false); }}
+                  >
+                    <div className={styles.chatItemAvatar}>
+                      <div className="avatar" style={{
+                        position: 'relative',
+                        border: isLinkedCouple ? `2px solid ${coupleColor}` : 'none',
+                        boxShadow: isLinkedCouple ? `0 0 0 1px #0d0f17, 0 0 0 2px ${coupleColor}` : 'none',
+                      }}>
+                        <span>{convo.initials}</span>
+
+                        {/* Heart Overlay Badges */}
+                        {convo.relationshipStatus === 'BrokenUp' && (
+                          <div style={{
+                            position: 'absolute',
+                            top: '-5px',
+                            right: '-5px',
+                            fontSize: '11px',
+                            zIndex: 10,
+                          }}>
+                            💔
+                          </div>
+                        )}
+                        {convo.relationshipStatus === 'ReadyToMingle' && (
+                          <div style={{
+                            position: 'absolute',
+                            top: '-5px',
+                            right: '-5px',
+                            fontSize: '11px',
+                            zIndex: 10,
+                          }}>
+                            🤍
+                          </div>
+                        )}
+                      </div>
+                      {convo.online && <span className={`status-dot status-online ${styles.chatItemStatus}`} />}
                     </div>
-                    {convo.online && <span className={`status-dot status-online ${styles.chatItemStatus}`} />}
+                    <div className={styles.chatItemInfo}>
+                      <div className={styles.chatItemTop}>
+                        <span className={styles.chatItemName} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          {convo.name}
+                          {convo.relationshipStatus === 'Couple' && convo.partnerId && <span style={{ fontSize: '11px' }}>💑</span>}
+                          {convo.relationshipStatus === 'BrokenUp' && <span style={{ fontSize: '11px' }}>💔</span>}
+                          {convo.relationshipStatus === 'ReadyToMingle' && <span style={{ fontSize: '11px' }}>🤍</span>}
+                        </span>
+                        <span className={styles.chatItemTime}>{convo.time}</span>
+                      </div>
+                      <div className={styles.chatItemBottom}>
+                        <span className={styles.chatItemMsg}>{convo.lastMsg}</span>
+                        {convo.unread > 0 && (
+                          <span className={styles.chatItemBadge}>{convo.unread}</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className={styles.chatItemInfo}>
-                    <div className={styles.chatItemTop}>
-                      <span className={styles.chatItemName}>{convo.name}</span>
-                      <span className={styles.chatItemTime}>{convo.time}</span>
-                    </div>
-                    <div className={styles.chatItemBottom}>
-                      <span className={styles.chatItemMsg}>{convo.lastMsg}</span>
-                      {convo.unread > 0 && (
-                        <span className={styles.chatItemBadge}>{convo.unread}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -189,11 +355,50 @@ export default function ChatPage() {
                     <IconChevronLeft size={20} />
                   </button>
                   <div className={styles.chatHeaderUser} style={{ zIndex: 1 }}>
-                    <div className="avatar avatar-sm">
+                    <div className="avatar avatar-sm" style={{
+                      position: 'relative',
+                      border: activeConvo?.relationshipStatus === 'Couple' && activeConvo?.partnerId ? `2px solid #f43f5e` : 'none',
+                      boxShadow: activeConvo?.relationshipStatus === 'Couple' && activeConvo?.partnerId ? `0 0 0 1px #0d0f17, 0 0 0 2px #f43f5e` : 'none',
+                    }}>
                       <span>{activeConvo.initials}</span>
+
+                      {/* Heart Overlay Badges */}
+                      {activeConvo?.relationshipStatus === 'BrokenUp' && (
+                        <div style={{
+                          position: 'absolute',
+                          top: '-4px',
+                          right: '-4px',
+                          fontSize: '11px',
+                          zIndex: 10,
+                        }}>
+                          💔
+                        </div>
+                      )}
+                      {activeConvo?.relationshipStatus === 'ReadyToMingle' && (
+                        <div style={{
+                          position: 'absolute',
+                          top: '-4px',
+                          right: '-4px',
+                          fontSize: '11px',
+                          zIndex: 10,
+                        }}>
+                          🤍
+                        </div>
+                      )}
                     </div>
                     <div>
-                      <span className={styles.chatHeaderName}>{activeConvo.name}</span>
+                      <span className={styles.chatHeaderName} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        {activeConvo.name}
+                        {activeConvo?.relationshipStatus === 'Couple' && activeConvo?.partnerId && (
+                          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '100px', background: 'rgba(244,63,94,0.12)', border: '1px solid rgba(244,63,94,0.3)', color: '#f43f5e', fontWeight: 800 }}>💑 Couple</span>
+                        )}
+                        {activeConvo?.relationshipStatus === 'BrokenUp' && (
+                          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '100px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444', fontWeight: 800 }}>💔 Breakup</span>
+                        )}
+                        {activeConvo?.relationshipStatus === 'ReadyToMingle' && (
+                          <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '100px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.25)', color: '#ffffff', fontWeight: 800 }}>🤍 Mingle</span>
+                        )}
+                      </span>
                       <span className={styles.chatHeaderStatus}>
                         {activeConvo.online ? '● Online' : 'Last seen recently'}
                       </span>

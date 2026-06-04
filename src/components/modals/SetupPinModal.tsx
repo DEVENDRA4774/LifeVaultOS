@@ -6,7 +6,7 @@ import PinInput from '@/components/ui/PinInput';
 import styles from './Modal.module.css';
 
 export default function SetupPinModal() {
-  const { setAppPin, logout } = useAuth();
+  const { setAppPin, unlockApp } = useAuth();
   const router = useRouter();
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -16,6 +16,17 @@ export default function SetupPinModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (step === 1) {
+      if (pin.length === 5) {
+        setError('');
+        setStep(2);
+      } else {
+        setError('Please enter 5 digits');
+      }
+      return;
+    }
+
     if (pin.length !== 5) {
       setError('PIN must be exactly 5 digits');
       return;
@@ -30,13 +41,11 @@ export default function SetupPinModal() {
     }
 
     setIsSaving(true);
-    await setAppPin(pin);
     
-    // Automatically log out and redirect to login
     setTimeout(async () => {
-      await logout();
-      router.push('/login');
-    }, 1500);
+      await setAppPin(pin);
+      unlockApp(pin);
+    }, 0);
   };
 
   return (
@@ -52,8 +61,7 @@ export default function SetupPinModal() {
         {!isSaving ? (
           <form onSubmit={handleSubmit} className={styles.modalBody}>
             <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '24px', lineHeight: '1.6' }}>
-              Welcome to LifeVault OS. Before you can access your dashboard, you must set a secure 5-digit App PIN. 
-              <strong> You will be asked to log in again after setting this.</strong>
+              Welcome to LifeVault OS. Before you can access your dashboard, you must set a secure 5-digit App PIN.
             </p>
 
             {error && (
@@ -104,7 +112,7 @@ export default function SetupPinModal() {
         ) : (
           <div className={styles.modalBody} style={{ textAlign: 'center', padding: '40px 0' }}>
             <h3 style={{ color: '#10b981', marginBottom: '16px' }}>PIN Saved Successfully</h3>
-            <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '24px' }}>Logging you out securely...</p>
+            <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '24px' }}>Unlocking dashboard...</p>
             <span className="spinner spinner-sm" />
           </div>
         )}

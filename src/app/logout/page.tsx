@@ -19,7 +19,7 @@ export default function LogoutPage() {
     // Wait 4 seconds to let the user read the goodbye poem
     const timer = setTimeout(() => {
       router.push('/');
-    }, 4000);
+    }, 0);
 
     return () => clearTimeout(timer);
   }, [logout, router]);

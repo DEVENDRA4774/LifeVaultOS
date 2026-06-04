@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { Vault, VaultFile } from '@/types';
+import { useAuth } from '@/context/AuthContext';
 
 interface VaultContextType {
   vaults: Vault[];
@@ -20,6 +21,7 @@ const VaultContext = createContext<VaultContextType | undefined>(undefined);
 const API_URL = 'http://localhost:3002/api';
 
 export function VaultProvider({ children }: { children: React.ReactNode }) {
+  const { isDuressMode, user } = useAuth();
   const [vaults, setVaults] = useState<Vault[]>([]);
   const [files, setFiles] = useState<Record<string, VaultFile[]>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -40,7 +42,34 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const fetchVaults = useCallback(async () => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${API_URL}/vaults`);
+      if (isDuressMode) {
+        // Mock decoy empty vault state
+        const decoyVaults: Vault[] = [
+          { 
+            id: 'decoy-1', 
+            vaultId: 'decoy-1', 
+            ownerId: 'decoy', 
+            name: 'Public Vault', 
+            description: 'Publicly shared documents', 
+            vaultType: 'private', 
+            icon: '📂', 
+            color: '#3b82f6', 
+            sharedWith: [], 
+            fileCount: 0, 
+            totalSize: 0,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+        ];
+        setVaults(decoyVaults);
+        setFiles({ 'decoy-1': [] });
+        setIsLoading(false);
+        return;
+      }
+
+      const userId = user?.userId;
+      const queryStr = userId ? `?userId=${userId}` : '';
+      const res = await fetch(`${API_URL}/vaults${queryStr}`);
       const json = await res.json();
       if (json.success) {
         setVaults(json.data);
@@ -57,14 +86,14 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [fetchFiles]);
+  }, [fetchFiles, isDuressMode, user?.userId]);
 
   const createVault = useCallback(async (data: Partial<Vault>) => {
     try {
       const res = await fetch(`${API_URL}/vaults`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, userId: user?.userId || null }),
       });
       const json = await res.json();
       if (json.success) {

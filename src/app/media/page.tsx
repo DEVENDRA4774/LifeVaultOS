@@ -98,7 +98,7 @@ export default function MediaPage() {
         setTimeout(() => {
           setIsUploading(false);
           setUploadProgress(0);
-        }, 400);
+        }, 0);
       } catch (err) {
         console.error('Media upload failed:', err);
         clearInterval(progressInterval);

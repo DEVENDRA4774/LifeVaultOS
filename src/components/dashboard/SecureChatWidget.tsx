@@ -6,7 +6,7 @@ import { logActivity } from '@/utils/activityLogger';
 
 interface ChatMessage {
   id: string;
-  sender: 'Alex' | 'Sarah';
+  sender: string;
   text: string;
   time: string;
   type: 'text' | 'image';
@@ -19,40 +19,7 @@ export default function SecureChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Initial premium mock conversations matching the mockup
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: '1',
-      sender: 'Alex',
-      text: 'Hello. Thank you all also with secure Photos 2023',
-      time: '10:30 AM',
-      type: 'text',
-      isMe: false,
-    },
-    {
-      id: '2',
-      sender: 'Sarah',
-      text: 'Hey! Messages are securely stored. Let me know if you need other photos!',
-      time: '10:32 AM',
-      type: 'text',
-      isMe: true,
-    },
-    {
-      id: '3',
-      sender: 'Alex',
-      text: 'Thank you to conversation to Sarah',
-      time: '10:35 AM',
-      type: 'text',
-      isMe: false,
-    },
-    {
-      id: '4',
-      sender: 'Sarah',
-      text: 'Perfect! I will upload the rest of them right away.',
-      time: '10:36 AM',
-      type: 'text',
-      isMe: true,
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -67,7 +34,7 @@ export default function SecureChatWidget() {
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
-      sender: 'Sarah', // Assume active user on dashboard is Sarah (or you can toggle)
+      sender: 'You',
       text: messageText,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       type: 'text',
@@ -90,12 +57,12 @@ export default function SecureChatWidget() {
         'Awesome, just saw the updates in the travel folder! 📸',
         'Dual-Key protocol is initialized. Tap whenever you are ready.',
         'Files are fully encrypted. Love how secure this is! 🔐',
-        'Got it. I am working on the house document folder now.',
+        'Got it. Working on the document folder now.',
       ];
 
       const partnerMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        sender: 'Alex',
+        sender: 'LifeVault Bot',
         text: responses[Math.floor(Math.random() * responses.length)],
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         type: 'text',
@@ -103,8 +70,8 @@ export default function SecureChatWidget() {
       };
 
       setMessages((prev) => [...prev, partnerMsg]);
-      logActivity('share', `Received secure message from Alex`);
-    }, 2000);
+      logActivity('share', `Received secure message`);
+    }, 0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -151,6 +118,40 @@ export default function SecureChatWidget() {
         paddingRight: '4px',
         marginBottom: '16px'
       }} className="custom-scroll">
+        {messages.length === 0 && !isTyping ? (
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 1,
+            gap: '12px',
+            padding: '40px 20px',
+          }}>
+            <div style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '16px',
+              background: 'rgba(6, 182, 212, 0.08)',
+              border: '1px solid rgba(6, 182, 212, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(6, 182, 212, 0.5)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: 700, color: 'rgba(255,255,255,0.6)' }}>
+              No conversations yet
+            </span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', textAlign: 'center', maxWidth: '200px', lineHeight: 1.5 }}>
+              Send a message to start a secure chat
+            </span>
+          </div>
+        ) : (
+          <>
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -161,22 +162,20 @@ export default function SecureChatWidget() {
               width: '100%',
             }}
           >
-            {/* Sender Label (only for other, matching mockup vibe) */}
             {!msg.isMe && (
               <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginLeft: '8px', marginBottom: '4px', fontWeight: 600 }}>
                 {msg.sender}
               </span>
             )}
 
-            {/* Bubble layout */}
             <div
               style={{
                 maxWidth: '85%',
                 padding: '12px 16px',
                 borderRadius: msg.isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
                 background: msg.isMe 
-                  ? 'rgba(6, 182, 212, 0.15)' // Cyan for me/Sarah
-                  : 'rgba(244, 63, 94, 0.15)', // Pink for Alex
+                  ? 'rgba(6, 182, 212, 0.15)'
+                  : 'rgba(244, 63, 94, 0.15)',
                 border: msg.isMe
                   ? '1px solid rgba(6, 182, 212, 0.25)'
                   : '1px solid rgba(244, 63, 94, 0.25)',
@@ -194,11 +193,10 @@ export default function SecureChatWidget() {
           </div>
         ))}
 
-        {/* Typing indicator */}
         {isTyping && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginLeft: '8px', marginBottom: '4px', fontWeight: 600 }}>
-              Alex
+              LifeVault Bot
             </span>
             <div style={{
               padding: '12px 16px',
@@ -215,6 +213,8 @@ export default function SecureChatWidget() {
             </div>
           </div>
         )}
+      </>
+    )}
         <div ref={messagesEndRef} />
       </div>
 

@@ -16,7 +16,7 @@ export default function SecurityLockModal({ onClose }: SecurityLockModalProps) {
     setTimeout(() => {
       setIsSaving(false);
       onClose();
-    }, 1000);
+    }, 0);
   };
 
   return (

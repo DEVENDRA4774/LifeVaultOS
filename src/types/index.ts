@@ -9,17 +9,25 @@ export interface User {
   username: string;
   email: string;
   phone: string;
+  password?: string;
   profileImage: string;
   bio?: string;
+  emergencyTrustee?: string;
+  duressPin?: string;
+  cryptoSignature?: string;
   role: UserRole;
   settings: UserSettings;
   linkedUsers: string[];
   createdAt: string;
   lastLogin: string;
   isOnline: boolean;
+  relationshipStatus?: RelationshipStatus;
+  partnerId?: string;
 }
 
-export type UserRole = 'owner' | 'connected';
+export type UserRole = 'owner' | 'admin' | 'write' | 'read' | 'viewer' | 'pending';
+
+export type RelationshipStatus = 'Single' | 'Couple' | 'BrokenUp' | 'ReadyToMingle';
 
 export interface UserSettings {
   theme: 'dark' | 'light' | 'system';
@@ -267,6 +275,7 @@ export interface AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
   isUnlocked: boolean;
+  isDuressMode: boolean;
   error: string | null;
 }
 

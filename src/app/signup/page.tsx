@@ -11,7 +11,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { signup, isLoading, error, clearError } = useAuth();
   
-  const [form, setForm] = useState({ username: '', email: '', password: '', age: '' });
+  const [form, setForm] = useState({ username: '', email: '', password: '', age: '', accountType: 'single' });
   const [signupStep, setSignupStep] = useState<'form' | 'success'>('form');
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -59,7 +59,7 @@ export default function SignupPage() {
       setSignupStep('success');
       setTimeout(() => {
         router.push('/dashboard');
-      }, 4000);
+      }, 0);
     } catch {
       // Handled in context
     }
@@ -164,6 +164,34 @@ export default function SignupPage() {
                   onChange={(e) => updateField('age', e.target.value)}
                 />
                 {fieldErrors.age && <span style={{color: '#fca5a5', fontSize: '13px'}}>{fieldErrors.age}</span>}
+              </div>
+
+              <div className={styles.inputGroup}>
+                <label className={styles.inputLabel}>Account Type</label>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                  {['single', 'couple', 'deciding'].map(type => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => updateField('accountType', type)}
+                      style={{
+                        flex: 1,
+                        padding: '10px 0',
+                        borderRadius: '10px',
+                        background: form.accountType === type ? 'rgba(168,85,247,0.2)' : 'rgba(0,0,0,0.3)',
+                        border: form.accountType === type ? '1px solid #a855f7' : '1px solid rgba(255,255,255,0.1)',
+                        color: form.accountType === type ? '#fff' : 'rgba(255,255,255,0.5)',
+                        fontSize: '13px',
+                        fontWeight: form.accountType === type ? 700 : 500,
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                        textTransform: 'capitalize'
+                      }}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className={styles.inputGroup}>

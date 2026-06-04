@@ -18,23 +18,15 @@ export default function RecentUploads() {
     .sort((a, b) => new Date(b.createdAt || b.updatedAt).getTime() - new Date(a.createdAt || a.updatedAt).getTime())
     .slice(0, 5);
 
-  // Fallbacks if no files are uploaded
-  const demoFiles = [
-    { fileId: '1', fileName: 'Property Documents', fileType: 'folder', fileSize: 4200000, createdAt: new Date().toISOString(), sharedBy: 'Sarah' },
-    { fileId: '2', fileName: 'Travel Photos 2023', fileType: 'image', fileSize: 18400000, createdAt: new Date().toISOString(), sharedBy: 'Sarah' },
-    { fileId: '3', fileName: 'Financial Records', fileType: 'document', fileSize: 920000, createdAt: new Date().toISOString(), sharedBy: 'Alex' },
-    { fileId: '4', fileName: 'Piano Practice Recording', fileType: 'audio', fileSize: 12400000, createdAt: new Date().toISOString(), sharedBy: 'Sarah' },
-  ];
-
-  const filesToRender = recentFiles.length > 0 ? recentFiles.map((f, idx) => ({
+  const filesToRender = recentFiles.map((f) => ({
     fileId: f.fileId || f.id,
     fileName: f.fileName,
     fileType: f.fileType,
     fileSize: f.fileSize,
     createdAt: f.createdAt,
-    sharedBy: idx % 2 === 0 ? 'Sarah' : 'Alex',
+    uploadedBy: f.uploadedBy || 'You',
     vaultId: f.vaultId
-  })) : demoFiles;
+  }));
 
   const getIcon = (type: string, color: string) => {
     if (type === 'folder') return <IconFolder size={20} color={color} />;
@@ -79,7 +71,37 @@ export default function RecentUploads() {
 
       {/* File List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, overflowY: 'auto', paddingRight: '2px' }} className="custom-scroll">
-        {filesToRender.map((file) => {
+        {filesToRender.length === 0 ? (
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '40px 20px',
+            flex: 1,
+            gap: '12px',
+          }}>
+            <div style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '16px',
+              background: 'rgba(244, 63, 94, 0.08)',
+              border: '1px solid rgba(244, 63, 94, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <IconFolder size={24} color="rgba(244, 63, 94, 0.5)" />
+            </div>
+            <span style={{ fontSize: '14px', fontWeight: 700, color: 'rgba(255,255,255,0.6)' }}>
+              No files yet
+            </span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', textAlign: 'center', maxWidth: '200px', lineHeight: 1.5 }}>
+              Upload your first file to a vault to see it here
+            </span>
+          </div>
+        ) : (
+        filesToRender.map((file) => {
           const isItemActive = activeItemId === file.fileId;
           const { color, bg } = getColors(file.fileType);
           return (
@@ -125,7 +147,7 @@ export default function RecentUploads() {
                   {file.fileName}
                 </span>
                 <span style={{ display: 'block', fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>
-                  Last Modified · Shared By: {file.sharedBy}
+                  {formatFileSize(file.fileSize)} · Uploaded by: {file.uploadedBy}
                 </span>
               </div>
 
@@ -153,8 +175,6 @@ export default function RecentUploads() {
                     e.stopPropagation();
                     if ('vaultId' in file && file.vaultId) {
                       setSelectedFile({ fileId: file.fileId || '', vaultId: file.vaultId as string, fileName: file.fileName || '' });
-                    } else {
-                      alert("Demo vault options triggered");
                     }
                   }}
                 >
@@ -163,7 +183,8 @@ export default function RecentUploads() {
               </div>
             </div>
           );
-        })}
+        })
+        )}
       </div>
 
       {selectedFile && (

@@ -23,7 +23,7 @@ export default function ForgotPinModal({ onClose, onResetSuccess, type }: Forgot
     setTimeout(() => {
       setIsLoading(false);
       setStep(2);
-    }, 1500);
+    }, 0);
   };
 
   const handleVerifyOtp = () => {
@@ -41,7 +41,7 @@ export default function ForgotPinModal({ onClose, onResetSuccess, type }: Forgot
         // Just accept anything for demo, but maybe strict mock?
         setStep(3);
       }
-    }, 1000);
+    }, 0);
   };
 
   const isSecurePin = (p: string) => {
@@ -69,7 +69,7 @@ export default function ForgotPinModal({ onClose, onResetSuccess, type }: Forgot
     setTimeout(() => {
       setIsLoading(false);
       onResetSuccess(newPin);
-    }, 1000);
+    }, 0);
   };
 
   return (

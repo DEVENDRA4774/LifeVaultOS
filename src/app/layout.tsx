@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { VaultProvider } from '@/context/VaultContext';
 import MouseGlow from '@/components/ui/MouseGlow';
+import GlobalLockWrapper from '@/components/layout/GlobalLockWrapper';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -31,6 +32,7 @@ export default function RootLayout({
           <AuthProvider>
             <VaultProvider>
               <MouseGlow />
+              <GlobalLockWrapper />
               {children}
             </VaultProvider>
           </AuthProvider>

@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  username     String   @unique
+  email        String   @unique
+  password     String?
+  phone        String?
+  profileImage String?
+  bio          String?
+  role         String   @default("user")
+  duressPin    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  vaults Vault[]
+}
+
+model Vault {
+  id      String   @id @default(uuid())
+  userId  String?
+  name    String
+  type    String   @default("private")
+  icon    String   @default("📁")
+  color   String   @default("#6366f1")
+  pin     String?
+  files   Int      @default(0)
+  size    String   @default("0 B")
+  shared  Int      @default(0)
+  updated DateTime @default(now()) @updatedAt
+  
+  owner      User?  @relation(fields: [userId], references: [id])
+  vaultFiles File[]
+}
+
+model File {
+  id           String   @id @default(uuid())
+  vaultId      String
+  fileName     String
+  fileType     String
+  mimeType     String
+  fileUrl      String
+  thumbnailUrl String?
+  fileSize     Int
+  uploadedBy   String   @default("demo-user-123")
+  sharedWith   String?  // JSON string
+  tags         String?  // JSON string
+  isFavorite   Boolean  @default(false)
+  isHidden     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  vault Vault @relation(fields: [vaultId], references: [id], onDelete: Cascade)
+}

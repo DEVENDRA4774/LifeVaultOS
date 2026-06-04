@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '@/components/dashboard/Sidebar';
 import TopBar from '@/components/dashboard/TopBar';
-import { IconShield, IconEyeOff, IconZap, IconLock } from '@/components/ui/Icons';
+import { IconShield, IconEyeOff, IconZap, IconLock, IconUsers } from '@/components/ui/Icons';
 import styles from './features.module.css';
 import dashStyles from '../dashboard/dashboard.module.css';
 
@@ -20,6 +20,16 @@ export default function FeaturesPage() {
   
   const [timeCapsuleState, setTimeCapsuleState] = useState<'idle' | 'locked' | 'unlocked'>('idle');
   const [capsuleDate, setCapsuleDate] = useState('');
+
+  // States for Couple Tag-to-Share Feature
+  const [coupleState, setCoupleState] = useState<'bond' | 'tagged' | 'shared'>('bond');
+  const [taggedUsers, setTaggedUsers] = useState<string[]>([]);
+  const [showTagMenu, setShowTagMenu] = useState(false);
+
+  const shareableUsers = [
+    { name: 'Sarah Johnson', email: 'sarah@example.com', initials: 'SJ' },
+    { name: 'Mike Chen', email: 'mike@example.com', initials: 'MC' },
+  ];
 
   const handleInteract = (feature: string) => {
     setActiveFeature(activeFeature === feature ? null : feature);
@@ -48,7 +58,7 @@ export default function FeaturesPage() {
       setPhantomState('viewed');
       setTimeout(() => {
         setPhantomState('destroyed');
-      }, 5000);
+      }, 0);
     }, 3000);
   };
 
@@ -58,7 +68,7 @@ export default function FeaturesPage() {
     setTimeCapsuleState('locked');
     setTimeout(() => {
       setTimeCapsuleState('unlocked');
-    }, 6000);
+    }, 0);
   };
 
   return (
@@ -215,6 +225,130 @@ export default function FeaturesPage() {
                       <IconZap size={32} />
                       <p style={{fontSize: '14px', fontWeight: 'bold', marginTop: '10px'}}>Time Reached. Vault Decrypted.</p>
                       <p style={{fontSize: '12px', opacity: 0.7, marginTop: '4px'}}>You may now access your memories.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Feature 4: Couple Cryptographic Bond */}
+            <div className={`${styles.featureCard} ${styles.themeCouple}`}>
+              <div className={styles.cardHeader}>
+                <div className={styles.iconWrapper}>
+                  <IconUsers size={32} />
+                </div>
+                <h3 className={styles.cardTitle}>Couple Tag-To-Share</h3>
+              </div>
+              <p className={styles.cardDesc}>
+                All vaults and files are automatically sync-bonded between you and your partner. To share outside the bond, simply tag others to securely grant access.
+              </p>
+              
+              <button className={styles.actionBtn} onClick={() => handleInteract('couple')}>
+                {activeFeature === 'couple' ? 'Close Protocol' : 'Open Tag-To-Share'}
+              </button>
+
+              {activeFeature === 'couple' && (
+                <div className={styles.interactionArea}>
+                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase' }}>Secure Vault Item</span>
+                      <span style={{
+                        fontSize: '10px', padding: '2px 8px', borderRadius: '100px',
+                        background: coupleState === 'shared' ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)',
+                        color: coupleState === 'shared' ? '#10b981' : '#f43f5e',
+                        fontWeight: 700, border: coupleState === 'shared' ? '1px solid rgba(16,185,129,0.3)' : '1px solid rgba(244,63,94,0.3)',
+                      }}>
+                        {coupleState === 'shared' ? '🔓 SHARED OUTSIDE' : '🔒 COUPLE BONDED'}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#fff' }}>📄 joint_couple_vault_key.pem</p>
+                    <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '2px' }}>RSA-4096 Couple Private Storage Key</p>
+                  </div>
+
+                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', lineHeight: '1.5', marginBottom: '16px' }}>
+                    <p>💑 Synchronized automatically between **Emma (You)** ↔ **Alex (Partner)**.</p>
+                    {taggedUsers.length === 0 ? (
+                      <p style={{ color: 'rgba(255,255,255,0.4)', marginTop: '4px', fontSize: '11px' }}>
+                        * Currently invisible to all other shared users in the vault hierarchy.
+                      </p>
+                    ) : (
+                      <div style={{ marginTop: '8px' }}>
+                        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Tagged Viewers:</span>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          {taggedUsers.map(email => {
+                            const userObj = shareableUsers.find(u => u.email === email);
+                            return (
+                              <span key={email} style={{
+                                display: 'inline-flex', alignItems: 'center', gap: '4px',
+                                fontSize: '10px', padding: '3px 8px', borderRadius: '100px',
+                                background: 'rgba(244,63,94,0.1)', border: '1px solid rgba(244,63,94,0.2)',
+                                color: '#f43f5e', fontWeight: 600,
+                              }}>
+                                🏷️ {userObj?.name}
+                                <button onClick={() => setTaggedUsers(prev => prev.filter(e => e !== email))} style={{ background: 'none', border: 'none', color: '#f43f5e', cursor: 'pointer', padding: 0, fontSize: '10px', display: 'flex', alignItems: 'center' }}>×</button>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {coupleState !== 'shared' ? (
+                    <>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button onClick={() => setShowTagMenu(!showTagMenu)} style={{ flex: 1, padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                          🏷️ {showTagMenu ? 'Close Tag Menu' : 'Tag Users to Share'}
+                        </button>
+                        {taggedUsers.length > 0 && (
+                          <button onClick={() => setCoupleState('shared')} style={{ flex: 1, padding: '10px', background: '#f43f5e', border: 'none', color: '#fff', borderRadius: '8px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(244,63,94,0.25)' }}>
+                            Confirm & Share
+                          </button>
+                        )}
+                      </div>
+
+                      {showTagMenu && (
+                        <div style={{ marginTop: '10px', padding: '10px', background: 'rgba(0,0,0,0.4)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', fontWeight: 700, textTransform: 'uppercase' }}>Select Users in Tree:</span>
+                          {shareableUsers.map(u => {
+                            const isTagged = taggedUsers.includes(u.email);
+                            return (
+                              <div key={u.email} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', borderRadius: '6px', background: 'rgba(255,255,255,0.02)' }}>
+                                <div>
+                                  <p style={{ fontSize: '12px', fontWeight: 600, color: '#fff' }}>{u.name}</p>
+                                  <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>{u.email}</p>
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    if (isTagged) setTaggedUsers(prev => prev.filter(e => e !== u.email));
+                                    else setTaggedUsers(prev => [...prev, u.email]);
+                                  }}
+                                  style={{
+                                    padding: '4px 10px', borderRadius: '6px', border: 'none',
+                                    background: isTagged ? 'rgba(244,63,94,0.1)' : 'rgba(255,255,255,0.05)',
+                                    color: isTagged ? '#f43f5e' : '#fff', fontSize: '10px', fontWeight: 700, cursor: 'pointer',
+                                  }}
+                                >
+                                  {isTagged ? 'Tagged' : '+ Tag'}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '6px 0' }}>
+                      <p style={{ fontSize: '12px', color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        ✓ Cryptographic Access Key Extended!
+                      </p>
+                      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', marginTop: '4px' }}>
+                        The key has been re-encrypted to grant access to:
+                      </p>
+                      <p style={{ fontSize: '11px', color: '#fff', fontWeight: 600, marginTop: '2px' }}>
+                        Emma, Alex, and {taggedUsers.map(email => shareableUsers.find(u => u.email === email)?.name).join(' & ')}
+                      </p>
+                      <button onClick={() => { setCoupleState('bond'); setTaggedUsers([]); setShowTagMenu(false); }} style={{ marginTop: '12px', padding: '6px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.6)', borderRadius: '6px', fontSize: '10px', fontWeight: 600, cursor: 'pointer' }}>Reset Sharing</button>
                     </div>
                   )}
                 </div>

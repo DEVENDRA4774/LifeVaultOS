@@ -246,10 +246,10 @@ ul, ol {
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
-  font-weight: var(--weight-medium);
+  font-weight: 700;
   font-size: var(--text-base);
-  border-radius: var(--radius-lg);
-  transition: all var(--transition-normal);
+  border-radius: 100px;
+  transition: all var(--transition-spring);
   position: relative;
   overflow: hidden;
   white-space: nowrap;
@@ -259,7 +259,7 @@ ul, ol {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(255,255,255,0.1), transparent);
+  background: linear-gradient(rgba(255,255,255,0.12), transparent);
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
@@ -268,30 +268,35 @@ ul, ol {
   opacity: 1;
 }
 
+.btn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96) translateY(0);
 }
 
 .btn-primary {
   background: var(--gradient-primary);
   color: white;
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 4px 20px rgba(244, 63, 94, 0.3), 0 0 30px rgba(168, 85, 247, 0.15);
 }
 
 .btn-primary:hover {
-  box-shadow: var(--shadow-glow-lg);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(244, 63, 94, 0.5), 0 0 40px rgba(168, 85, 247, 0.3);
 }
 
 .btn-secondary {
-  background: var(--color-bg-glass);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .btn-secondary:hover {
-  background: var(--color-bg-glass-hover);
-  border-color: var(--color-border-hover);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .btn-ghost {
@@ -306,29 +311,28 @@ ul, ol {
 .btn-danger {
   background: var(--color-error);
   color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);
 }
 
 .btn-danger:hover {
   background: #dc2626;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
 }
 
 .btn-sm {
-  padding: var(--space-2) var(--space-4);
+  padding: 6px 16px;
   font-size: var(--text-sm);
-  border-radius: var(--radius-md);
 }
 
 .btn-lg {
   padding: var(--space-4) var(--space-8);
   font-size: var(--text-md);
-  border-radius: var(--radius-xl);
 }
 
 .btn-icon {
   width: 40px;
   height: 40px;
   padding: 0;
-  border-radius: var(--radius-lg);
 }
 
 /* ============================================
@@ -343,29 +347,33 @@ ul, ol {
 
 .input-label {
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   color: var(--color-text-secondary);
 }
 
 .input {
   width: 100%;
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-bg-glass);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-6);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 100px;
   color: var(--color-text-primary);
   font-size: var(--text-base);
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .input:hover {
-  border-color: var(--color-border-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .input:focus {
   border-color: var(--color-accent-primary);
-  box-shadow: 0 0 0 3px var(--color-accent-primary-glow);
-  background: var(--color-bg-glass-hover);
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .input::placeholder {

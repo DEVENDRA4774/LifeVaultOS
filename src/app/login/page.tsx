@@ -13,6 +13,7 @@ export default function LoginPage() {
   
   const [authMethod, setAuthMethod] = useState<'password' | 'magic'>('password');
   const [loginStep, setLoginStep] = useState<'creds' | 'magic_sent' | 'success'>('creds');
+  const [isNewUser, setIsNewUser] = useState(false);
   
   const [form, setForm] = useState({ emailOrUsername: '', password: '', rememberMe: false });
   const [showPassword, setShowPassword] = useState(false);
@@ -45,11 +46,15 @@ export default function LoginPage() {
         const emailToUse = isValidEmail(form.emailOrUsername)
           ? form.emailOrUsername
           : `${form.emailOrUsername}@lifevault.app`;
+          
+        const storedUserStr = localStorage.getItem('lifevault_demo_user');
+        setIsNewUser(!storedUserStr);
+
         await login({ ...form, emailOrUsername: emailToUse });
         setLoginStep('success');
         setTimeout(() => {
           router.push('/dashboard');
-        }, 4000);
+        }, 0);
       } catch {
         // Error handled by context
       }
@@ -104,11 +109,14 @@ export default function LoginPage() {
         {loginStep === 'success' ? (
           <div className={styles.twoFactorState} style={{padding: '40px 0'}}>
              <h2 className={styles.title} style={{fontSize: '28px', color: '#f472b6', marginBottom: '20px'}}>
-               Welcome Back
+               {isNewUser ? 'Thanks for Logging In' : 'Welcome Back'}
              </h2>
              <div style={{fontStyle: 'italic', fontSize: '18px', lineHeight: '1.8', color: 'rgba(255,255,255,0.8)', marginBottom: '30px'}}>
-               "A secret kept, a memory sealed,<br/>
-               Where trust is true and truth revealed."
+               {isNewUser ? (
+                 <>"Your digital journey begins today,<br/>Where love and trust will guide the way."</>
+               ) : (
+                 <>"A secret kept, a memory sealed,<br/>Where trust is true and truth revealed."</>
+               )}
              </div>
              <p className={styles.subtitle} style={{fontWeight: '600', color: '#10b981'}}>
                You have successfully logged in to LifeVault OS.

@@ -87,6 +87,7 @@ export const IconEyeOff = createIcon('M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11
 export const IconMail = createIcon('M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z M22 6l-10 7L2 6');
 export const IconFingerprint = createIcon('M17 8C17 5.23858 14.7614 3 12 3C9.23858 3 7 5.23858 7 8M5.89443 11.2361A7.986 7.986 0 015 8C5 4.13401 8.13401 1 12 1C15.866 1 19 4.13401 19 8M8 15V14C8 11.7909 9.79086 10 12 10C14.2091 10 16 11.7909 16 14M10 20C10 18.8954 10.8954 18 12 18C13.1046 18 14 18.8954 14 20 M12 23V20');
 export const IconInfo = createIcon('M12 22a10 10 0 100-20 10 10 0 000 20z M12 16v-4 M12 8h.01');
+export const IconKey = createIcon('M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5M15.5 7.5h3v3M15.5 7.5L19 4');
 export const IconAlertCircle = createIcon('M12 22a10 10 0 100-20 10 10 0 000 20z M12 8v4 M12 16h.01');
 export const IconHeart = createIcon('M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z');
 export const IconStar = createIcon('M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z');
