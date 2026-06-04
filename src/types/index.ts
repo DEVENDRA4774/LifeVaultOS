@@ -14,6 +14,7 @@ export interface User {
   bio?: string;
   emergencyTrustee?: string;
   duressPin?: string;
+  appPin?: string;
   cryptoSignature?: string;
   role: UserRole;
   settings: UserSettings;

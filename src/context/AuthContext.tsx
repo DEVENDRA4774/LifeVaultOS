@@ -27,6 +27,7 @@ function mapDbUserToUser(dbUser: any): User {
     profileImage: dbUser.profileImage || '',
     bio: dbUser.bio || '',
     duressPin: dbUser.duressPin || undefined,
+    appPin: dbUser.appPin || undefined,
     role: dbUser.role || 'user',
     settings: {
       theme: 'dark',
@@ -155,7 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setState({
         user: userObj,
-        appPin: localStorage.getItem('lifevault_app_pin'),
+        appPin: userObj.appPin || localStorage.getItem('lifevault_app_pin'),
         isLoading: false,
         isAuthenticated: true,
         isUnlocked: true,
@@ -263,7 +264,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setAppPin = useCallback(async (pin: string) => {
     localStorage.setItem('lifevault_app_pin', pin);
     setState(prev => ({ ...prev, appPin: pin }));
-  }, []);
+
+    const userId = state.user?.userId;
+    if (!userId) return;
+
+    try {
+      await fetch(`${API_URL}/users/${userId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appPin: pin }),
+      });
+    } catch (e) {
+      console.error('Failed to update appPin in DB:', e);
+    }
+  }, [state.user?.userId]);
 
   const unlockApp = useCallback((pin: string) => {
     const userDuressPin = state.user?.duressPin;

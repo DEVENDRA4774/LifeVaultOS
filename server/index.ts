@@ -128,6 +128,7 @@ app.put('/api/users/:id', async (req, res) => {
         profileImage: data.profileImage,
         bio: data.bio,
         duressPin: data.duressPin,
+        appPin: data.appPin,
       }
     });
     res.json({ success: true, data: updatedUser });
